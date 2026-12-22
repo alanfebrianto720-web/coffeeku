@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '..\/models/product.dart';
+import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/product_provider.dart';
 import '../utils/format.dart';
@@ -30,74 +30,84 @@ class _CashierScreenState extends State<CashierScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('CoffeeKu')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextFormField(
-              initialValue: _query,
-              decoration: const InputDecoration(
-                hintText: 'Cari menu',
-                prefixIcon: Icon(Icons.search),
-              ),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final c in ['Semua', ...categories])
-                  ChoiceChip(
-                    label: Text(c),
-                    selected: _category == c,
-                    onSelected: (_) => setState(() => _category = c),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: StateView(
-              loading: provider.loading,
-              error: provider.error,
-              isEmpty: list.isEmpty,
-              emptyText: 'Menu tidak ditemukan',
-              onRetry: provider.load,
-              child: ListView.builder(
-                itemCount: list.length,
-                itemBuilder: (context, i) {
-                  final p = list[i];
-                  return Card(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: ListTile(
-                      title: Text(p.name),
-                      subtitle: Text('${p.category} · ${rupiah(p.price)}'),
-                      trailing: const Icon(Icons.add_shopping_cart),
-                      onTap: () => context.read<CartProvider>().add(p),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          if (cart.count > 0)
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Logo memanjang
             Padding(
-              padding: const EdgeInsets.all(12),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Image.asset('assets/logo-horizontal.png', fit: BoxFit.fitWidth),
+            ),
+            // Pencarian
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextFormField(
+                initialValue: _query,
+                decoration: const InputDecoration(
+                  hintText: 'Cari menu',
+                  prefixIcon: Icon(Icons.search),
                 ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CartScreen()),
-                ),
-                child: Text('${cart.count} item · ${rupiah(cart.total)}'),
+                onChanged: (v) => setState(() => _query = v),
               ),
             ),
-        ],
+            // Filter kategori
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  for (final c in ['Semua', ...categories])
+                    ChoiceChip(
+                      label: Text(c),
+                      selected: _category == c,
+                      onSelected: (_) => setState(() => _category = c),
+                    ),
+                ],
+              ),
+            ),
+            // Daftar menu
+            Expanded(
+              child: StateView(
+                loading: provider.loading,
+                error: provider.error,
+                isEmpty: list.isEmpty,
+                emptyText: 'Menu tidak ditemukan',
+                onRetry: provider.load,
+                child: ListView.builder(
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final p = list[i];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 4),
+                      child: ListTile(
+                        title: Text(p.name),
+                        subtitle: Text('${p.category} · ${rupiah(p.price)}'),
+                        trailing: const Icon(Icons.add_shopping_cart),
+                        onTap: () => context.read<CartProvider>().add(p),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            // Tombol keranjang
+            if (cart.count > 0)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CartScreen()),
+                  ),
+                  child: Text('${cart.count} item · ${rupiah(cart.total)}'),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
