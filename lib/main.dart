@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'utils/page_transition.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/product_provider.dart';
@@ -45,10 +45,19 @@ class CoffeeKuApp extends StatelessWidget {
     return MaterialApp(
       title: 'CoffeeKu',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6F4E37)),
-      ),
+     theme: ThemeData(
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6F4E37)),
+  pageTransitionsTheme: const PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: DropDownPageTransitionsBuilder(),
+      TargetPlatform.iOS: DropDownPageTransitionsBuilder(),
+      TargetPlatform.windows: DropDownPageTransitionsBuilder(),
+      TargetPlatform.macOS: DropDownPageTransitionsBuilder(),
+      TargetPlatform.linux: DropDownPageTransitionsBuilder(),
+    },
+  ),
+),
       home: const AuthGate(),
     );
   }
