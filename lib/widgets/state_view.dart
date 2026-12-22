@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Menampilkan keadaan loading, error, atau kosong; selain itu menampilkan child.
+import 'skeleton.dart';
+
+/// Menampilkan skeleton saat loading, lalu galat, kosong, atau isi.
 class StateView extends StatelessWidget {
   const StateView({
     super.key,
@@ -21,9 +23,12 @@ class StateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
-    if (error != null) {
-      return Center(
+    final Widget content;
+    if (loading) {
+      content = const SkeletonList(key: ValueKey('loading'));
+    } else if (error != null) {
+      content = Center(
+        key: const ValueKey('error'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -33,8 +38,15 @@ class StateView extends StatelessWidget {
           ],
         ),
       );
+    } else if (isEmpty) {
+      content = Center(key: const ValueKey('empty'), child: Text(emptyText));
+    } else {
+      content = KeyedSubtree(key: const ValueKey('content'), child: child);
     }
-    if (isEmpty) return Center(child: Text(emptyText));
-    return child;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: content,
+    );
   }
 }
