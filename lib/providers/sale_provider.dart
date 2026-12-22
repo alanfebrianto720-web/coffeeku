@@ -8,6 +8,7 @@ class SaleProvider extends ChangeNotifier {
   SaleProvider(this._db);
 
   final DbService _db;
+  int? _userId;
 
   List<Sale> sales = [];
   bool loading = false;
@@ -25,12 +26,26 @@ class SaleProvider extends ChangeNotifier {
 
   int get todayTotal => today.fold(0, (sum, s) => sum + s.total);
 
+  /// Dipanggil saat pengguna berganti (login, logout, atau ganti akun).
+  void setUser(int? id) {
+    if (id == _userId) return;
+    _userId = id;
+    sales = [];
+    error = null;
+    loading = id != null;
+    if (id != null) Future.microtask(load);
+  }
+
   Future<void> load() async {
+    final userId = _userId;
+    if (userId == null) return;
     loading = true;
     error = null;
     notifyListeners();
     try {
-      sales = await _db.getSales();
+      final result = await _db.getSales(userId);
+      if (userId != _userId) return; // pengguna sudah berganti
+      sales = result;
     } catch (e) {
       error = 'Gagal memuat riwayat: $e';
     }
@@ -40,7 +55,7 @@ class SaleProvider extends ChangeNotifier {
 
   Future<void> checkout(List<CartItem> items, int total, int paid) async {
     final sale = Sale(date: DateTime.now(), total: total, paid: paid);
-    await _db.insertSale(sale, items);
+    await _db.insertSale(_userId!, sale, items);
     await load();
   }
 

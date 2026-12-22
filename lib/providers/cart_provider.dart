@@ -4,12 +4,20 @@ import '../models/cart_item.dart';
 import '../models/product.dart';
 
 class CartProvider extends ChangeNotifier {
+  int? _userId;
   // Kunci Map adalah id produk.
   final Map<int, CartItem> _items = {};
 
   List<CartItem> get items => _items.values.toList();
   int get count => _items.values.fold(0, (sum, i) => sum + i.qty);
   int get total => _items.values.fold(0, (sum, i) => sum + i.subtotal);
+
+  /// Keranjang dikosongkan saat pengguna berganti.
+  void setUser(int? id) {
+    if (id == _userId) return;
+    _userId = id;
+    _items.clear();
+  }
 
   void add(Product product) {
     final qty = _items[product.id]?.qty ?? 0;
