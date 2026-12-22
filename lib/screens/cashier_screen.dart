@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/product_provider.dart';
 import '../utils/format.dart';
+import '../widgets/fade_slide_in.dart';
 import '../widgets/state_view.dart';
 import 'cart_screen.dart';
 
@@ -36,7 +37,10 @@ class _CashierScreenState extends State<CashierScreen> {
             // Logo memanjang
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Image.asset('assets/logo-horizontal.png', fit: BoxFit.fitWidth),
+              child: Image.asset(
+                'assets/logo-horizontal.png',
+                fit: BoxFit.fitWidth,
+              ),
             ),
             // Pencarian
             Padding(
@@ -77,35 +81,49 @@ class _CashierScreenState extends State<CashierScreen> {
                   itemCount: list.length,
                   itemBuilder: (context, i) {
                     final p = list[i];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
-                      child: ListTile(
-                        title: Text(p.name),
-                        subtitle: Text('${p.category} · ${rupiah(p.price)}'),
-                        trailing: const Icon(Icons.add_shopping_cart),
-                        onTap: () => context.read<CartProvider>().add(p),
+                    return FadeSlideIn(
+                      index: i,
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        child: ListTile(
+                          title: Text(p.name),
+                          subtitle: Text('${p.category} · ${rupiah(p.price)}'),
+                          trailing: const Icon(Icons.add_shopping_cart),
+                          onTap: () => context.read<CartProvider>().add(p),
+                        ),
                       ),
                     );
                   },
                 ),
               ),
             ),
-            // Tombol keranjang
-            if (cart.count > 0)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartScreen()),
-                  ),
-                  child: Text('${cart.count} item · ${rupiah(cart.total)}'),
-                ),
-              ),
+            // Tombol keranjang: naik dan turun halus
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              child: cart.count > 0
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CartScreen(),
+                          ),
+                        ),
+                        child: Text(
+                          '${cart.count} item · ${rupiah(cart.total)}',
+                        ),
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
           ],
         ),
       ),

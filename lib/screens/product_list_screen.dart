@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/product_provider.dart';
 import '../utils/format.dart';
+import '../widgets/fade_slide_in.dart';
 import '../widgets/state_view.dart';
 import 'product_form_screen.dart';
 
@@ -72,13 +73,16 @@ class ProductListScreen extends StatelessWidget {
           itemCount: provider.products.length,
           itemBuilder: (context, i) {
             final p = provider.products[i];
-            return ListTile(
-              title: Text(p.name),
-              subtitle: Text('${p.category} · ${rupiah(p.price)}'),
-              onTap: () => _openForm(context, p),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _confirmDelete(context, p),
+            return FadeSlideIn(
+              index: i,
+              child: ListTile(
+                title: Text(p.name),
+                subtitle: Text('${p.category} · ${rupiah(p.price)}'),
+                onTap: () => _openForm(context, p),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _confirmDelete(context, p),
+                ),
               ),
             );
           },
